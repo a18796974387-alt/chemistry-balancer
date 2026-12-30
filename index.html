@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>初中化学方程式互动配平练习器 V2.0</title>
+<style>
+:root {
+  --blue: #3478f6;
+  --blue-dark: #2563eb;
+  --blue-soft: #edf4ff;
+  --mint: #16a88a;
+  --mint-soft: #e5f7f1;
+  --bg: #f4f7fa;
+  --card: #ffffff;
+  --text: #253247;
+  --muted: #76859b;
+  --green: #16a36e;
+  --green-soft: #e6f8f0;
+  --red: #e35b62;
+  --red-soft: #fff0f1;
+  --amber: #d97706;
+  --amber-soft: #fef6e7;
+  --border: #e6ecf3;
+  --shadow: 0 4px 18px rgba(36, 60, 90, 0.045);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  padding: 20px 16px 56px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+/* Header */
+header {
+  margin-bottom: 20px;
+}
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3478f6, #16b99b);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+h1 {
+  font-size: 21px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.version-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.progress-text {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 14px;
+}
+.progress-track {
+  height: 7px;
+  background: #e3eaf2;
+  border-radius: 999px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #3478f6, #20c5a0);
+  transition: width 0.3s ease;
+}
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; }
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+/* Stats Strip in Lobby */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: #f8fafd;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+.stat-num.blue { color: var(--blue); }
+.stat-num.green { color: var(--green); }
+.stat-num.red { color: var(--red); }
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Buttons */
+button.btn {
+  border: none;
+  padding: 11px 18px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s, background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(0.97); }
+button.btn:active:not(:disabled) { transform: translateY(0); }
+button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red-soft { background: var(--red-soft); color: var(--red); border: 1px solid #f7d2d5; }
+.btn-mint { background: var(--mint-soft); color: #0f8a70; }
+.btn-secondary { background: #edf2f8; color: #475870; }
+.btn-outline { background: #fff; color: var(--text); border: 1px solid #d5deea; }
+.btn-sm { padding: 7px 12px; min-height: 36px; font-size: 13px; border-radius: 8px; }
+
+/* Lobby Controls */
+.lobby-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f8fafd;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filter-select {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d5deea;
+  background: #fff;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Question List in Lobby */
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.q-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+.q-item:hover { border-color: #c5d7f5; background: #fbfdff; }
+.q-item.selected { border-color: var(--blue); background: #f5f9ff; }
+.q-check {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--blue);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.q-content {
+  flex: 1;
+  min-width: 0;
+}
+.q-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.q-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+.q-eq {
+  font-family: "Times New Roman", "Microsoft YaHei", serif;
+  font-size: 16px;
+  color: #314563;
+  word-break: break-word;
+  margin-bottom: 8px;
+}
+.q-eq sub { font-size: 72%; }
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.tag.green { background: var(--green-soft); color: var(--green); }
+.tag.red { background: var(--red-soft); color: var(--red); }
+.tag.amber { background: var(--amber-soft); color: var(--amber); }
+.tag.gray { background: #eef2f6; color: #5b6b82; }
+
+/* Practice View */
+.practice-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.question-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+h2 {
+  font-size: 20px;
+  margin: 16px 0 6px;
+}
+.equation-area {
+  background: #f7faff;
+  border: 1px solid #e4ecf8;
+  border-radius: 15px;
+  padding: 24px 12px;
+  margin-top: 18px;
+  text-align: center;
+}
+.equation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.material {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e6edf7;
+  padding: 6px 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(36, 60, 90, 0.03);
+}
+.coefficient {
+  width: 52px;
+  height: 44px;
+  border: 2px solid #d5e0ef;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--blue);
+  outline: none;
+  background: #fff;
+}
+.coefficient:focus { border-color: var(--blue); }
+.adjust {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.adjust button {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--blue);
+  background: #e7efff;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+}
+.adjust button:active { background: #d2e3ff; }
+.adjust button:disabled { opacity: 0.4; cursor: not-allowed; }
+.formula {
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #213654;
+  padding-left: 2px;
+}
+.formula sub { font-size: 68%; }
+.operator {
+  font-size: 24px;
+  font-weight: 700;
+  color: #8b9bb1;
+  padding: 0 2px;
+}
+
+/* Atom Counter - Desktop Table & Mobile Cards */
+.atom-table-wrap { overflow-x: auto; }
+.atom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.atom-table th, .atom-table td {
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.atom-table th {
+  color: #708096;
+  background: #f8fafc;
+  font-weight: 700;
+}
+.atom-symbol { font-weight: 800; font-size: 17px; }
+.atom-count {
+  display: inline-block;
+  min-width: 34px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.equal { background: #e2f7ed; color: #0d9861; }
+.unequal { background: #ffebec; color: #d94b55; }
+.status-text { font-size: 13px; font-weight: 700; }
+
+.atom-cards {
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.atom-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fafcff;
+}
+.atom-card.ok { border-color: #b7ebd2; background: #f2fcf7; }
+.atom-card.bad { border-color: #f7ccd0; background: #fff6f7; }
+.atom-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.atom-card-vals {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #53647d;
+}
+.atom-card-vals b { font-size: 15px; color: var(--text); }
+
+/* Hint & Feedback */
+.hint-box {
+  display: none;
+  padding: 14px 16px;
+  background: #eef5ff;
+  border: 1px solid #d4e4ff;
+  border-radius: 12px;
+  margin-top: 15px;
+  color: #2f5489;
+  line-height: 1.75;
+  font-size: 14px;
+}
+.hint-box.show { display: block; }
+.feedback {
+  display: none;
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 15px;
+  line-height: 1.75;
+  font-size: 14px;
+}
+.feedback.show { display: block; }
+.feedback.success { background: #e9f9f1; color: #127852; border: 1px solid #b9ead2; }
+.feedback.error { background: #fff1f2; color: #c43f48; border: 1px solid #f7cfd3; }
+.feedback.warning { background: #fff8e9; color: #a16207; border: 1px solid #f6dfa8; }
+.standard-equation {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+  text-align: center;
+  margin: 10px 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  color: #1f3350;
+}
+.wrong-resolve-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px dashed #6bc8a1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Form in Manage View */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3a4c66;
+}
+.form-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d4dde9;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  font-family: inherit;
+}
+textarea.form-control {
+  min-height: 76px;
+  resize: vertical;
+}
+.form-control:focus { border-color: var(--blue); }
+.form-tip {
+  font-size: 12px;
+  color: var(--muted);
+}
+.preview-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f5f9ff;
+  border: 1px solid #d8e6fc;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.footer {
+  text-align: center;
+  color: #97a5b8;
+  font-size: 12px;
+  margin-top: 24px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  background: #f9fbfd;
+  border: 1px dashed #d6e0ec;
+  border-radius: 12px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(31, 45, 65, 0.94);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Mobile Responsive (< 600px) */
+@media (max-width: 600px) {
+  body { padding: 14px 10px 48px; }
+  .card { padding: 16px 13px; border-radius: 15px; }
+  h1 { font-size: 18px; }
+  .logo-icon { width: 38px; height: 38px; font-size: 20px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-num { font-size: 20px; }
+  .lobby-actions .btn { flex: 1 1 100%; }
+  .form-grid { grid-template-columns: 1fr; }
+
+  /* 手机端方程式流式换行 + 大触控区 */
+  .equation { gap: 8px; }
+  .material {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .coefficient {
+    width: 48px;
+    height: 44px;
+    font-size: 16px; /* 防止 iOS 自动缩放页面 */
+  }
+  .adjust {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .adjust button {
+    width: 34px;
+    height: 40px;
+    font-size: 18px;
+    border-radius: 8px;
+  }
+  .formula { font-size: 19px; }
+  .operator { font-size: 20px; width: 100%; line-height: 1; padding: 2px 0; }
+
+  .buttons .btn { flex: 1 1 46%; }
+
+  /* 手机端切换为双列原子计数卡片 */
+  .atom-table-wrap { display: none; }
+  .atom-cards { display: grid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="topline">
+      <div class="logo">
+       <div class="logo-icon">🥄</div>
+
+        <div>
+          <h1>化学方程式互动配平 <span class="version-badge">V2.0</span></h1>
+          <div class="subtitle">自由选练 · 错题攻坚 · 可视化题库</div>
+        </div>
+      </div>
+      <div class="progress-text" id="headerStatus">练习大厅</div>
+    </div>
+    <div class="progress-track" id="progressTrack" style="display:none">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: 练习大厅 ==================== -->
+  <section id="viewLobby" class="view active">
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num blue" id="statTotal">0</div>
+          <div class="stat-label">题库总数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num green" id="statMastered">0</div>
+          <div class="stat-label">已掌握</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num red" id="statWrong">0</div>
+          <div class="stat-label">待消灭错题</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statSelected">0</div>
+          <div class="stat-label">当前已选</div>
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button class="btn btn-primary" id="btnStartSelected" onclick="startPractice('selected')">
+          ▶ 开始练习（已选 0 题）
+        </button>
+        <button class="btn btn-red" id="btnStartWrong" onclick="startPractice('wrong')">
+          🔥 专项消灭错题（0 题）
+        </button>
+        <button class="btn btn-outline" onclick="showView('manage')">
+          ⚙️ 管理 / 添加新方程式
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button class="btn btn-secondary btn-sm" onclick="selectAllVisible(true)">全选</button>
+          <button class="btn btn-secondary btn-sm" onclick="selectAllVisible(false)">取消全选</button>
+          <button class="btn btn-red-soft btn-sm" onclick="selectOnlyWrong()">仅选错题</button>
+        </div>
+        <div class="filter-group">
+          <label for="methodFilter" style="font-size:13px;color:var(--muted);font-weight:600">方法筛选：</label>
+          <select id="methodFilter" class="filter-select" onchange="renderLobby()">
+            <option value="all">全部方法</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q-list" id="lobbyList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: 练习页面 ==================== -->
+  <section id="viewPractice" class="view">
+    <div class="practice-nav">
+      <button class="btn btn-outline btn-sm" onclick="showView('lobby')">← 返回大厅</button>
+      <div class="tags">
+        <span class="tag amber" id="practiceModeTag">自由练习</span>
+        <span class="tag" id="practiceDifficulty">基础练习</span>
+        <span class="tag green" id="practiceMethod">最小公倍数法</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-head">
+        <h2 id="questionTitle" style="margin:0">水的生成</h2>
+        <span style="font-size:13px;color:var(--muted);font-weight:600" id="questionNumber">QUESTION 01</span>
+      </div>
+      <div class="card-desc" style="margin-top:6px">请在化学式前输入或点击调整配平系数（最简正整数）。</div>
+
+      <div class="equation-area">
+        <div class="equation" id="equation"></div>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+      <div class="buttons">
+        <button class="btn btn-primary" id="checkBtn" onclick="checkAnswer()">✓ 检查答案</button>
+        <button class="btn btn-mint" onclick="showHint()">💡 显示提示</button>
+        <button class="btn btn-secondary" onclick="resetQuestion()">↺ 重置本题</button>
+        <button class="btn btn-green" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ 质量守恒实时天平</div>
+      <div class="card-desc">调整上方系数，实时观察反应前后各元素原子总数变化。</div>
+
+      <!-- 桌面端表格 -->
+      <div class="atom-table-wrap">
+        <table class="atom-table">
+          <thead>
+            <tr>
+              <th>元素</th>
+              <th>反应物原子总数</th>
+              <th>生成物原子总数</th>
+              <th>守恒状态</th>
+            </tr>
+          </thead>
+          <tbody id="atomTable"></tbody>
+        </table>
+      </div>
+
+      <!-- 手机端双列卡片 -->
+      <div class="atom-cards" id="atomCards"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: 管理题库 ==================== -->
+  <section id="viewManage" class="view">
+    <div class="practice-nav">
+      <button class="btn btn-outline btn-sm" onclick="showView('lobby')">← 返回大厅</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-mint btn-sm" onclick="exportQuestionsJSON()">⬇ 导出题库 (.json)</button>
+        <button class="btn btn-red-soft btn-sm" onclick="resetAllRecords()">清空学习记录</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ 添加新方程式（自动解析化学式）</div>
+      <div class="card-desc">支持圆括号化学式解析，如 <code>Fe2(SO4)3</code>、<code>Ca(OH)2</code>、<code>CuSO4</code>，自动生成原子字典与 HTML 下标。</div>
+
+      <form id="addForm" onsubmit="handleAddQuestion(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fTitle">题目标题 *</label>
+            <input id="fTitle" class="form-control" type="text" placeholder="如：铁与硫酸铜反应" required>
+          </div>
+          <div class="form-group">
+            <label for="fMethod">配平方法标签 *</label>
+            <input id="fMethod" class="form-control" type="text" placeholder="如：观察法 / 原子团整体法" value="观察法" required>
+          </div>
+          <div class="form-group">
+            <label for="fReactants">反应物（用 + 分隔）*</label>
+            <input id="fReactants" class="form-control" type="text" placeholder="如：Fe + CuSO4" required oninput="updateLivePreview()">
+            <span class="form-tip">支持圆括号，如 Ca(OH)2 + HCl</span>
+          </div>
+          <div class="form-group">
+            <label for="fProducts">生成物（用 + 分隔）*</label>
+            <input id="fProducts" class="form-control" type="text" placeholder="如：FeSO4 + Cu" required oninput="updateLivePreview()">
+            <span class="form-tip">按顺序输入，不要写反应箭头或↑↓</span>
+          </div>
+          <div class="form-group">
+            <label for="fAnswer">正确系数（逗号分隔，按反应物→生成物顺序）*</label>
+            <input id="fAnswer" class="form-control" type="text" placeholder="如：1, 1, 1, 1" required>
+          </div>
+          <div class="form-group">
+            <label for="fDifficulty">难度标签</label>
+            <select id="fDifficulty" class="form-control">
+              <option value="基础练习">基础练习</option>
+              <option value="进阶练习">进阶练习</option>
+              <option value="提高练习">提高练习</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="fStandard">完整标准方程式（含条件/↑/↓）*</label>
+            <input id="fStandard" class="form-control" type="text" placeholder="如：Fe + CuSO₄ ══ FeSO₄ + Cu" required>
+          </div>
+          <div class="form-group">
+            <label for="fCondition">反应条件（选填）</label>
+            <input id="fCondition" class="form-control" type="text" placeholder="如：点燃 / 加热 / 高温">
+          </div>
+          <div class="form-group">
+            <label for="fHint">思考提示（选填）</label>
+            <input id="fHint" class="form-control" type="text" placeholder="如：先看铁和铜，再整体看硫酸根">
+          </div>
+          <div class="form-group full">
+            <label for="fExplanation">配平解析（选填）</label>
+            <textarea id="fExplanation" class="form-control" placeholder="简要说明配平思路..."></textarea>
+          </div>
+        </div>
+
+        <div class="preview-box" id="parsePreview" style="display:none"></div>
+
+        <div class="buttons">
+          <button type="submit" class="btn btn-primary">✓ 保存到题库</button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('addForm').reset();document.getElementById('parsePreview').style.display='none'">清空表单</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 我添加的自定义题目</div>
+      <div class="card-desc">内置题目受保护不可删除；自定义题目可随时删除。</div>
+      <div class="q-list" id="customList"></div>
+    </div>
+  </section>
+
+  <div class="footer">CHEMISTRY LAB · 初中化学方程式互动配平练习器 V2.0</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEYS = {
+  CUSTOM_QUESTIONS: "chem_balancer_v2_custom_questions",
+  RECORDS: "chem_balancer_v2_records"
+};
+
+// 内置 8 道经典初中化学方程式
+const DEFAULT_QUESTIONS = [
+  {
+    id: "builtin_1",
+    builtin: true,
+    title: "水的生成",
+    difficulty: "基础练习",
+    method: "最小公倍数法",
+    reactants: [
+      { raw: "H2", formula: "H<sub>2</sub>", atoms: { H: 2 } },
+      { raw: "O2", formula: "O<sub>2</sub>", atoms: { O: 2 } }
+    ],
+    products: [
+      { raw: "H2O", formula: "H<sub>2</sub>O", atoms: { H: 2, O: 1 } }
+    ],
+    answer: [2, 1, 2],
+    standard: "2H₂ + O₂ ══ 2H₂O",
+    condition: "点燃",
+    hint: "① 观察氧气和水中的氧原子数量。② 先让氧原子数量相等。③ 再调整氢气的系数。",
+    explanation: "水中氧原子为1个，氧气分子中有2个氧原子，因此水的系数先设为2。此时生成物有4个氢原子，氢气的系数应为2。"
+  },
+  {
+    id: "builtin_2",
+    builtin: true,
+    title: "镁在氧气中燃烧",
+    difficulty: "基础练习",
+    method: "最小公倍数法",
+    reactants: [
+      { raw: "Mg", formula: "Mg", atoms: { Mg: 1 } },
+      { raw: "O2", formula: "O<sub>2</sub>", atoms: { O: 2 } }
+    ],
+    products: [
+      { raw: "MgO", formula: "MgO", atoms: { Mg: 1, O: 1 } }
+    ],
+    answer: [2, 1, 2],
+    standard: "2Mg + O₂ ══ 2MgO",
+    condition: "点燃",
+    hint: "① 先观察氧元素。② 左边氧气中有2个氧原子。③ 右边氧化镁系数应设为2。",
+    explanation: "氧气中有2个氧原子，而每个氧化镁中有1个氧原子，因此氧化镁系数为2。再配平镁元素，镁系数也为2。"
+  },
+  {
+    id: "builtin_3",
+    builtin: true,
+    title: "氯酸钾制取氧气",
+    difficulty: "基础练习",
+    method: "观察法",
+    reactants: [
+      { raw: "KClO3", formula: "KClO<sub>3</sub>", atoms: { K: 1, Cl: 1, O: 3 } }
+    ],
+    products: [
+      { raw: "KCl", formula: "KCl", atoms: { K: 1, Cl: 1 } },
+      { raw: "O2", formula: "O<sub>2</sub>", atoms: { O: 2 } }
+    ],
+    answer: [2, 2, 3],
+    standard: "2KClO₃ ══ 2KCl + 3O₂↑",
+    condition: "二氧化锰、加热",
+    hint: "① 钾和氯元素左右各有1个。② 氧元素左边为3的倍数，右边为2的倍数。③ 最小公倍数是6。",
+    explanation: "氧原子最小公倍数为6，故氯酸钾系数为2，氧气系数为3。再根据钾、氯原子守恒，氯化钾系数为2。"
+  },
+  {
+    id: "builtin_4",
+    builtin: true,
+    title: "氢气还原氧化铜",
+    difficulty: "基础练习",
+    method: "观察法",
+    reactants: [
+      { raw: "H2", formula: "H<sub>2</sub>", atoms: { H: 2 } },
+      { raw: "CuO", formula: "CuO", atoms: { Cu: 1, O: 1 } }
+    ],
+    products: [
+      { raw: "Cu", formula: "Cu", atoms: { Cu: 1 } },
+      { raw: "H2O", formula: "H<sub>2</sub>O", atoms: { H: 2, O: 1 } }
+    ],
+    answer: [1, 1, 1, 1],
+    standard: "H₂ + CuO ══ Cu + H₂O",
+    condition: "加热",
+    hint: "① 观察铜和氧元素。② 左右已经各有1个铜和1个氧。③ 最后核对氢元素。",
+    explanation: "反应前后铜、氧、氢原子数量本身已相等，因此所有物质的系数均为1。"
+  },
+  {
+    id: "builtin_5",
+    builtin: true,
+    title: "硫酸与氢氧化钠反应",
+    difficulty: "进阶练习",
+    method: "原子团整体法",
+    reactants: [
+      { raw: "H2SO4", formula: "H<sub>2</sub>SO<sub>4</sub>", atoms: { H: 2, S: 1, O: 4 } },
+      { raw: "NaOH", formula: "NaOH", atoms: { Na: 1, O: 1, H: 1 } }
+    ],
+    products: [
+      { raw: "Na2SO4", formula: "Na<sub>2</sub>SO<sub>4</sub>", atoms: { Na: 2, S: 1, O: 4 } },
+      { raw: "H2O", formula: "H<sub>2</sub>O", atoms: { H: 2, O: 1 } }
+    ],
+    answer: [1, 2, 1, 2],
+    standard: "H₂SO₄ + 2NaOH ══ Na₂SO₄ + 2H₂O",
+    condition: "",
+    hint: "① 硫酸根SO₄反应前后保持完整。② 先配平钠元素。③ 最后配平氢和水。",
+    explanation: "硫酸根整体处理。生成物有2个钠原子，因此NaOH系数为2。此时左边共有4个氢原子，水的系数为2。"
+  },
+  {
+    id: "builtin_6",
+    builtin: true,
+    title: "碳酸钙与盐酸反应",
+    difficulty: "进阶练习",
+    method: "原子团整体法",
+    reactants: [
+      { raw: "CaCO3", formula: "CaCO<sub>3</sub>", atoms: { Ca: 1, C: 1, O: 3 } },
+      { raw: "HCl", formula: "HCl", atoms: { H: 1, Cl: 1 } }
+    ],
+    products: [
+      { raw: "CaCl2", formula: "CaCl<sub>2</sub>", atoms: { Ca: 1, Cl: 2 } },
+      { raw: "H2O", formula: "H<sub>2</sub>O", atoms: { H: 2, O: 1 } },
+      { raw: "CO2", formula: "CO<sub>2</sub>", atoms: { C: 1, O: 2 } }
+    ],
+    answer: [1, 2, 1, 1, 1],
+    standard: "CaCO₃ + 2HCl ══ CaCl₂ + H₂O + CO₂↑",
+    condition: "",
+    hint: "① 钙、碳元素左右各1个。② 观察CaCl₂中的氯原子数量。③ 确定HCl系数后核对氢氧。",
+    explanation: "CaCl₂含2个氯原子，因此HCl系数为2。此时左右氢原子均为2，氧原子均为3，完全守恒。"
+  },
+  {
+    id: "builtin_7",
+    builtin: true,
+    title: "甲烷燃烧",
+    difficulty: "提高练习",
+    method: "定一法",
+    reactants: [
+      { raw: "CH4", formula: "CH<sub>4</sub>", atoms: { C: 1, H: 4 } },
+      { raw: "O2", formula: "O<sub>2</sub>", atoms: { O: 2 } }
+    ],
+    products: [
+      { raw: "CO2", formula: "CO<sub>2</sub>", atoms: { C: 1, O: 2 } },
+      { raw: "H2O", formula: "H<sub>2</sub>O", atoms: { H: 2, O: 1 } }
+    ],
+    answer: [1, 2, 1, 2],
+    standard: "CH₄ + 2O₂ ══ CO₂ + 2H₂O",
+    condition: "点燃",
+    hint: "① 设CH₄系数为1。② 先配平碳，再配平氢。③ 最后统一算氧原子总数。",
+    explanation: "设CH₄系数为1，则CO₂系数为1，H₂O系数为2。右边氧原子共4个，故O₂系数为2。"
+  },
+  {
+    id: "builtin_8",
+    builtin: true,
+    title: "一氧化碳还原氧化铁",
+    difficulty: "提高练习",
+    method: "设未知数法",
+    reactants: [
+      { raw: "Fe2O3", formula: "Fe<sub>2</sub>O<sub>3</sub>", atoms: { Fe: 2, O: 3 } },
+      { raw: "CO", formula: "CO", atoms: { C: 1, O: 1 } }
+    ],
+    products: [
+      { raw: "Fe", formula: "Fe", atoms: { Fe: 1 } },
+      { raw: "CO2", formula: "CO<sub>2</sub>", atoms: { C: 1, O: 2 } }
+    ],
+    answer: [1, 3, 2, 3],
+    standard: "Fe₂O₃ + 3CO ══ 2Fe + 3CO₂",
+    condition: "高温",
+    hint: "① 先配平铁元素。② 设CO与CO₂系数都为x。③ 根据氧原子守恒列方程：3 + x = 2x。",
+    explanation: "Fe₂O₃含2个铁原子，故Fe系数为2。由碳守恒知CO和CO₂系数相等(设为x)，由氧守恒 3 + x = 2x 得 x = 3。"
+  }
+];
+
+// 核心：轻量级化学式解析器（支持圆括号嵌套与自动下标）
+function parseFormula(formula) {
+  const clean = formula.trim().replace(/\s+/g, "");
+  if (!clean) throw new Error("化学式不能为空");
+  if (!/^[A-Za-z0-9()]+$/.test(clean)) {
+    throw new Error(`化学式 "${formula}" 包含非法字符，仅支持字母、数字和英文圆括号 ()`);
+  }
+
+  const stack = [{}];
+  let i = 0;
+
+  while (i < clean.length) {
+    const ch = clean[i];
+    if (ch === "(") {
+      stack.push({});
+      i++;
+    } else if (ch === ")") {
+      if (stack.length < 2) throw new Error(`化学式 "${formula}" 括号不匹配`);
+      i++;
+      let numStr = "";
+      while (i < clean.length && /\d/.test(clean[i])) {
+        numStr += clean[i++];
+      }
+      const mult = numStr ? parseInt(numStr, 10) : 1;
+      const top = stack.pop();
+      const parent = stack[stack.length - 1];
+      for (const [el, cnt] of Object.entries(top)) {
+        parent[el] = (parent[el] || 0) + cnt * mult;
+      }
+    } else if (/[A-Z]/.test(ch)) {
+      let el = ch;
+      i++;
+      while (i < clean.length && /[a-z]/.test(clean[i])) {
+        el += clean[i++];
+      }
+      let numStr = "";
+      while (i < clean.length && /\d/.test(clean[i])) {
+        numStr += clean[i++];
+      }
+      const count = numStr ? parseInt(numStr, 10) : 1;
+      const top = stack[stack.length - 1];
+      top[el] = (top[el] || 0) + count;
+    } else {
+      throw new Error(`化学式 "${formula}" 无法识别的位置: "${ch}"`);
+    }
+  }
+
+  if (stack.length !== 1) throw new Error(`化学式 "${formula}" 存在未闭合的括号`);
+  const result = stack[0];
+  if (Object.keys(result).length === 0) throw new Error(`化学式 "${formula}" 未解析出任何元素`);
+  return result;
+}
+
+function formatFormulaHTML(raw) {
+  return raw.trim().replace(/(\d+)/g, "<sub>$1</sub>");
+}
+
+// 状态管理
+let customQuestions = loadJSON(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
+let records = loadJSON(STORAGE_KEYS.RECORDS, {}); // { [id]: { mastered: bool, wrongCount: num, inWrongBook: bool, lastWrongAt: str } }
+let selectedIds = new Set();
+let practiceQueue = [];
+let practiceMode = "selected"; // 'selected' | 'wrong'
+let currentIdx = 0;
+let values = [];
+let solved = false;
+let hintStep = 0;
+
+const $ = id => document.getElementById(id);
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveCustomQuestions() {
+  localStorage.setItem(STORAGE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(customQuestions));
+}
+
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+}
+
+function getAllQuestions() {
+  return [...DEFAULT_QUESTIONS, ...customQuestions];
+}
+
+function getRecord(id) {
+  if (!records[id]) {
+    records[id] = { mastered: false, wrongCount: 0, inWrongBook: false, lastWrongAt: "" };
+  }
+  return records[id];
+}
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// 初始化默认选中全部题目
+function initSelected() {
+  getAllQuestions().forEach(q => selectedIds.add(q.id));
+}
+
+// 视图切换
+function showView(name) {
+  ["viewLobby", "viewPractice", "viewManage"].forEach(id => $(id).classList.remove("active"));
+  if (name === "lobby") {
+    $("viewLobby").classList.add("active");
+    $("headerStatus").textContent = "练习大厅";
+    $("progressTrack").style.display = "none";
+    renderMethodOptions();
+    renderLobby();
+  } else if (name === "practice") {
+    $("viewPractice").classList.add("active");
+    $("progressTrack").style.display = "block";
+  } else if (name === "manage") {
+    $("viewManage").classList.add("active");
+    $("headerStatus").textContent = "管理题库";
+    $("progressTrack").style.display = "none";
+    renderCustomList();
+  }
+}
+
+// 大厅逻辑
+function renderMethodOptions() {
+  const select = $("methodFilter");
+  const prev = select.value;
+  const methods = [...new Set(getAllQuestions().map(q => q.method))];
+  select.innerHTML = `<option value="all">全部方法</option>` +
+    methods.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
+  if (methods.includes(prev)) select.value = prev;
+}
+
+function getFilteredLobbyQuestions() {
+  const method = $("methodFilter").value;
+  const all = getAllQuestions();
+  return method === "all" ? all : all.filter(q => q.method === method);
+}
+
+function renderLobby() {
+  const all = getAllQuestions();
+  const filtered = getFilteredLobbyQuestions();
+  const masteredCount = all.filter(q => getRecord(q.id).mastered).length;
+  const wrongCount = all.filter(q => getRecord(q.id).inWrongBook).length;
+
+  // 清理已删除题目的选中态
+  const validIds = new Set(all.map(q => q.id));
+  selectedIds.forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
+
+  $("statTotal").textContent = all.length;
+  $("statMastered").textContent = masteredCount;
+  $("statWrong").textContent = wrongCount;
+  $("statSelected").textContent = selectedIds.size;
+
+  $("btnStartSelected").textContent = `▶ 开始练习（已选 ${selectedIds.size} 题）`;
+  $("btnStartSelected").disabled = selectedIds.size === 0;
+  $("btnStartWrong").textContent = `🔥 专项消灭错题（${wrongCount} 题）`;
+  $("btnStartWrong").disabled = wrongCount === 0;
+
+  const list = $("lobbyList");
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state">当前筛选条件下没有题目</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(q => {
+    const rec = getRecord(q.id);
+    const checked = selectedIds.has(q.id);
+    const previewEq =
+      q.reactants.map(r => r.formula).join(" + ") +
+      " → " +
+      q.products.map(p => p.formula).join(" + ");
+
+    return `
+      <div class="q-item ${checked ? "selected" : ""}" onclick="toggleSelect('${q.id}')">
+        <input class="q-check" type="checkbox" ${checked ? "checked" : ""} onclick="event.stopPropagation();toggleSelect('${q.id}')" aria-label="选择${escapeHTML(q.title)}">
+        <div class="q-content">
+          <div class="q-top">
+            <span class="q-title">${escapeHTML(q.title)}</span>
+            <div class="tags">
+              ${rec.mastered ? `<span class="tag green">✓ 已掌握</span>` : ""}
+              ${rec.inWrongBook ? `<span class="tag red">✗ 错题 ×${rec.wrongCount}</span>` : ""}
+              ${!rec.mastered && !rec.inWrongBook ? `<span class="tag gray">未练习</span>` : ""}
+            </div>
+          </div>
+          <div class="q-eq">${previewEq}</div>
+          <div class="tags">
+            <span class="tag">${escapeHTML(q.difficulty || "基础练习")}</span>
+            <span class="tag green">${escapeHTML(q.method)}</span>
+            ${q.builtin ? "" : `<span class="tag amber">自定义</span>`}
+            ${rec.lastWrongAt ? `<span style="font-size:11px;color:var(--muted)">上次错误：${rec.lastWrongAt}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleSelect(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  renderLobby();
+}
+
+function selectAllVisible(state) {
+  getFilteredLobbyQuestions().forEach(q => {
+    if (state) selectedIds.add(q.id);
+    else selectedIds.delete(q.id);
+  });
+  renderLobby();
+}
+
+function selectOnlyWrong() {
+  selectedIds.clear();
+  getAllQuestions().forEach(q => {
+    if (getRecord(q.id).inWrongBook) selectedIds.add(q.id);
+  });
+  renderLobby();
+  showToast(selectedIds.size > 0 ? `已选中 ${selectedIds.size} 道错题` : "目前没有待消灭的错题");
+}
+
+// 开始练习
+function startPractice(mode) {
+  practiceMode = mode;
+  const all = getAllQuestions();
+  if (mode === "wrong") {
+    practiceQueue = all.filter(q => getRecord(q.id).inWrongBook);
+  } else {
+    practiceQueue = all.filter(q => selectedIds.has(q.id));
+  }
+  if (practiceQueue.length === 0) {
+    showToast("请先选择至少 1 道题目");
+    return;
+  }
+  currentIdx = 0;
+  showView("practice");
+  initQuestion();
+}
+
+function getCurrentQuestion() {
+  return practiceQueue[currentIdx];
+}
+
+function initQuestion() {
+  const q = getCurrentQuestion();
+  values = q.answer.map(() => 1);
+  solved = false;
+  hintStep = 0;
+
+  $("headerStatus").textContent = `第 ${currentIdx + 1} / ${practiceQueue.length} 题`;
+  $("progressBar").style.width = `${((currentIdx + 1) / practiceQueue.length) * 100}%`;
+  $("practiceModeTag").textContent = practiceMode === "wrong" ? "🔥 错题攻坚" : "自由练习";
+  $("practiceDifficulty").textContent = q.difficulty || "基础练习";
+  $("practiceMethod").textContent = q.method;
+  $("questionTitle").textContent = q.title;
+  $("questionNumber").textContent = `QUESTION ${String(currentIdx + 1).padStart(2, "0")}`;
+
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("hintBox").className = "hint-box";
+  $("hintBox").innerHTML = "";
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = currentIdx === practiceQueue.length - 1 ? "完成并返回大厅" : "下一题 →";
+  $("checkBtn").disabled = false;
+
+  renderEquation();
+  updateAtoms();
+}
+
+function renderEquation() {
+  const q = getCurrentQuestion();
+  const eq = $("equation");
+  eq.innerHTML = "";
+  let idx = 0;
+
+  const appendMaterial = (item) => {
+    const i = idx++;
+    const mat = document.createElement("div");
+    mat.className = "material";
+
+    const input = document.createElement("input");
+    input.className = "coefficient";
+    input.type = "number";
+    input.min = "1";
+    input.max = "999";
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.value = values[i] === 0 ? "" : values[i];
+    input.disabled = solved;
+    input.setAttribute("aria-label", `${item.raw || item.formula} 的系数`);
+
+    input.addEventListener("input", () => {
+      const v = input.value.trim();
+      if (v === "") {
+        values[i] = 0;
+      } else {
+        const n = Math.max(1, Math.min(999, Math.floor(Number(v) || 1)));
+        values[i] = n;
+        input.value = n;
+      }
+      solved = false;
+      $("nextBtn").disabled = true;
+      $("feedback").className = "feedback";
+      updateAtoms();
+    });
+
+    const adjust = document.createElement("div");
+    adjust.className = "adjust";
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.textContent = "+";
+    plus.disabled = solved;
+    plus.onclick = () => changeValue(i, 1);
+
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.textContent = "−";
+    minus.disabled = solved;
+    minus.onclick = () => changeValue(i, -1);
+
+    adjust.append(minus, plus);
+
+    const formula = document.createElement("span");
+    formula.className = "formula";
+    formula.innerHTML = item.formula;
+
+    mat.append(input, adjust, formula);
+    eq.appendChild(mat);
+  };
+
+  q.reactants.forEach(appendMaterial);
+  const arrow = document.createElement("span");
+  arrow.className = "operator";
+  arrow.textContent = "→";
+  eq.appendChild(arrow);
+  q.products.forEach(appendMaterial);
+}
+
+function changeValue(index, delta) {
+  if (solved) return;
+  const cur = values[index] || 0;
+  values[index] = Math.max(1, Math.min(999, cur + delta));
+  renderEquation();
+  updateAtoms();
+}
+
+function calculateCounts() {
+  const q = getCurrentQuestion();
+  const left = {};
+  const right = {};
+
+  const sumSide = (items, target, offset) => {
+    items.forEach((item, i) => {
+      const coef = values[offset + i] || 0;
+      Object.entries(item.atoms).forEach(([el, cnt]) => {
+        target[el] = (target[el] || 0) + cnt * coef;
+      });
+    });
+  };
+  sumSide(q.reactants, left, 0);
+  sumSide(q.products, right, q.reactants.length);
+  return { left, right };
+}
+
+function updateAtoms() {
+  const { left, right } = calculateCounts();
+  const elements = [...new Set([...Object.keys(left), ...Object.keys(right)])];
+
+  // 桌面表格
+  $("atomTable").innerHTML = elements.map(el => {
+    const a = left[el] || 0;
+    const b = right[el] || 0;
+    const ok = a === b && a > 0;
+    return `
+      <tr>
+        <td class="atom-symbol">${el}</td>
+        <td><span class="atom-count ${ok ? "equal" : "unequal"}">${a}</span></td>
+        <td><span class="atom-count ${ok ? "equal" : "unequal"}">${b}</span></td>
+        <td class="status-text" style="color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "✓ 守恒" : "✗ 不守恒"}</td>
+      </tr>
+    `;
+  }).join("");
+
+  // 手机双列卡片
+  $("atomCards").innerHTML = elements.map(el => {
+    const a = left[el] || 0;
+    const b = right[el] || 0;
+    const ok = a === b && a > 0;
+    return `
+      <div class="atom-card ${ok ? "ok" : "bad"}">
+        <div class="atom-card-head">
+          <span class="atom-symbol">${el}</span>
+          <span style="font-size:12px;font-weight:700;color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "✓ 守恒" : "✗ 不守恒"}</span>
+        </div>
+        <div class="atom-card-vals">
+          <span>左：<b>${a}</b></span>
+          <span>右：<b>${b}</b></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+function gcdArray(arr) { return arr.reduce((a, b) => gcd(a, b)); }
+
+function markWrong(questionId) {
+  const rec = getRecord(questionId);
+  rec.inWrongBook = true;
+  rec.wrongCount = (rec.wrongCount || 0) + 1;
+  const d = new Date();
+  rec.lastWrongAt = `${d.getMonth() + 1}-${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  saveRecords();
+}
+
+function checkAnswer() {
+  const q = getCurrentQuestion();
+  if (values.some(v => !Number.isInteger(v) || v < 1)) {
+    showFeedback("error", "请在所有化学式前输入正整数系数，再检查答案。");
+    return;
+  }
+
+  const { left, right } = calculateCounts();
+  const elements = [...new Set([...Object.keys(left), ...Object.keys(right)])];
+  const unequal = elements.filter(e => (left[e] || 0) !== (right[e] || 0));
+
+  if (unequal.length > 0) {
+    markWrong(q.id);
+    const details = unequal.map(e => `${e}：左 ${left[e] || 0} / 右 ${right[e] || 0}`).join("；");
+    showFeedback("error", `还没有配平哦（已自动记入错题本，累计错误 ${getRecord(q.id).wrongCount} 次）。<br>不守恒元素：<b>${unequal.join("、")}</b>（${details}）`);
+    return;
+  }
+
+  const common = gcdArray(values);
+  if (common > 1) {
+    markWrong(q.id);
+    showFeedback("warning", `原子已经守恒，但系数不是最简整数比（可同时除以 ${common}），已自动记入错题本，请化简后再试！`);
+    return;
+  }
+
+  // 配平成功
+  solved = true;
+  const rec = getRecord(q.id);
+  rec.mastered = true;
+  saveRecords();
+
+  let resolveHTML = "";
+  if (rec.inWrongBook) {
+    resolveHTML = `
+      <div class="wrong-resolve-box" id="wrongResolveBox">
+        <span style="font-weight:700;color:#127852">这道题在错题本中，要怎么处理？</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-green btn-sm" onclick="removeFromWrongBook('${q.id}')">✓ 移出错题本</button>
+          <button class="btn btn-outline btn-sm" onclick="keepInWrongBook()">保留继续巩固</button>
+        </div>
+      </div>
+    `;
+  }
+
+  showFeedback("success", `
+    <div style="font-size:18px;font-weight:800">🎉 太棒了！配平完全正确！</div>
+    <div style="margin-top:4px">标准化学方程式：</div>
+    <div class="standard-equation">${escapeHTML(q.standard)}</div>
+    ${q.condition ? `<b>反应条件：</b>${escapeHTML(q.condition)}<br>` : ""}
+    ${q.explanation ? `<b>配平解析：</b>${escapeHTML(q.explanation)}` : ""}
+    ${resolveHTML}
+  `);
+
+  $("nextBtn").disabled = false;
+  $("checkBtn").disabled = true;
+  renderEquation();
+}
+
+function removeFromWrongBook(id) {
+  const rec = getRecord(id);
+  rec.inWrongBook = false;
+  saveRecords();
+  const box = $("wrongResolveBox");
+  if (box) {
+    box.innerHTML = `<span style="font-weight:700;color:var(--green)">✓ 已从错题本移除！</span>`;
+  }
+  showToast("已移出错题本");
+}
+
+function keepInWrongBook() {
+  const box = $("wrongResolveBox");
+  if (box) {
+    box.innerHTML = `<span style="font-weight:600;color:var(--muted)">已保留在错题本中，继续巩固！</span>`;
+  }
+}
+
+function showFeedback(type, html) {
+  const f = $("feedback");
+  f.className = `feedback show ${type}`;
+  f.innerHTML = html;
+}
+
+function showHint() {
+  const q = getCurrentQuestion();
+  const rawHint = q.hint || "先观察最复杂的化学式，从出现次数较少的元素开始配平。";
+  const parts = rawHint.split(/(?=[①②③④⑤])/).filter(Boolean);
+  hintStep = Math.min(parts.length, hintStep + 1);
+  $("hintBox").className = "hint-box show";
+  $("hintBox").innerHTML = `<b>💡 思考提示（${hintStep}/${parts.length}）</b><br>${parts.slice(0, hintStep).map(p => escapeHTML(p)).join("<br>")}`;
+}
+
+function resetQuestion() {
+  initQuestion();
+}
+
+function nextQuestion() {
+  if (!solved) return;
+  if (currentIdx < practiceQueue.length - 1) {
+    currentIdx++;
+    initQuestion();
+  } else {
+    showToast("已完成本组全部练习！");
+    showView("lobby");
+  }
+}
+
+// 管理题库 & 可视化添加
+function updateLivePreview() {
+  const rStr = $("fReactants").value.trim();
+  const pStr = $("fProducts").value.trim();
+  const box = $("parsePreview");
+  if (!rStr && !pStr) {
+    box.style.display = "none";
+    return;
+  }
+  try {
+    const rList = rStr ? rStr.split("+").map(s => s.trim()).filter(Boolean) : [];
+    const pList = pStr ? pStr.split("+").map(s => s.trim()).filter(Boolean) : [];
+    const formatItem = raw => {
+      const atoms = parseFormula(raw);
+      const atomStr = Object.entries(atoms).map(([k, v]) => `${k}:${v}`).join(", ");
+      return `<b>${formatFormulaHTML(raw)}</b> <span style="color:#6d7e95">({${atomStr}})</span>`;
+    };
+    box.style.display = "block";
+    box.style.color = "var(--text)";
+    box.innerHTML = `<strong>解析预览：</strong><br>反应物：${rList.map(formatItem).join(" + ") || "—"}<br>生成物：${pList.map(formatItem).join(" + ") || "—"}`;
+  } catch (err) {
+    box.style.display = "block";
+    box.style.color = "var(--red)";
+    box.innerHTML = `<strong>解析错误：</strong>${escapeHTML(err.message)}`;
+  }
+}
+
+function handleAddQuestion(e) {
+  e.preventDefault();
+  try {
+    const title = $("fTitle").value.trim();
+    const method = $("fMethod").value.trim();
+    const difficulty = $("fDifficulty").value;
+    const standard = $("fStandard").value.trim();
+    const condition = $("fCondition").value.trim();
+    const hint = $("fHint").value.trim();
+    const explanation = $("fExplanation").value.trim();
+
+    const rRaw = $("fReactants").value.split("+").map(s => s.trim()).filter(Boolean);
+    const pRaw = $("fProducts").value.split("+").map(s => s.trim()).filter(Boolean);
+    if (rRaw.length === 0 || pRaw.length === 0) {
+      throw new Error("请至少输入 1 个反应物和 1 个生成物");
+    }
+
+    const reactants = rRaw.map(raw => ({ raw, formula: formatFormulaHTML(raw), atoms: parseFormula(raw) }));
+    const products = pRaw.map(raw => ({ raw, formula: formatFormulaHTML(raw), atoms: parseFormula(raw) }));
+
+    const answer = $("fAnswer").value
+      .split(/[,，\s]+/)
+      .filter(Boolean)
+      .map(n => Number(n));
+
+    if (answer.length !== reactants.length + products.length) {
+      throw new Error(`系数数量不匹配：当前有 ${reactants.length + products.length} 种物质，但只输入了 ${answer.length} 个系数`);
+    }
+    if (answer.some(n => !Number.isInteger(n) || n < 1)) {
+      throw new Error("所有系数必须是大于等于 1 的正整数");
+    }
+
+    // 校验该答案是否本身原子守恒
+    const left = {}, right = {};
+    reactants.forEach((it, i) => {
+      Object.entries(it.atoms).forEach(([el, cnt]) => left[el] = (left[el] || 0) + cnt * answer[i]);
+    });
+    products.forEach((it, i) => {
+      Object.entries(it.atoms).forEach(([el, cnt]) => right[el] = (right[el] || 0) + cnt * answer[reactants.length + i]);
+    });
+    const allEls = [...new Set([...Object.keys(left), ...Object.keys(right)])];
+    const badEls = allEls.filter(el => (left[el] || 0) !== (right[el] || 0));
+    if (badEls.length > 0) {
+      throw new Error(`你填写的系数下，以下元素不守恒：${badEls.map(e => `${e}(左${left[e]||0}≠右${right[e]||0})`).join("，")}`);
+    }
+
+    const newQ = {
+      id: "custom_" + Date.now(),
+      builtin: false,
+      title,
+      difficulty,
+      method,
+      reactants,
+      products,
+      answer,
+      standard,
+      condition,
+      hint,
+      explanation
+    };
+
+    customQuestions.push(newQ);
+    saveCustomQuestions();
+    selectedIds.add(newQ.id);
+
+    $("addForm").reset();
+    $("parsePreview").style.display = "none";
+    renderCustomList();
+    showToast("新方程式已成功保存到题库！");
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function renderCustomList() {
+  const container = $("customList");
+  if (customQuestions.length === 0) {
+    container.innerHTML = `<div class="empty-state">你还没有添加自定义题目，可在上方表单添加。</div>`;
+    return;
+  }
+  container.innerHTML = customQuestions.map(q => {
+    const preview = q.reactants.map(r => r.formula).join(" + ") + " → " + q.products.map(p => p.formula).join(" + ");
+    return `
+      <div class="q-item" style="cursor:default">
+        <div class="q-content">
+          <div class="q-top">
+            <span class="q-title">${escapeHTML(q.title)}</span>
+            <button class="btn btn-red-soft btn-sm" onclick="deleteCustomQuestion('${q.id}')">删除</button>
+          </div>
+          <div class="q-eq">${preview}</div>
+          <div class="tags">
+            <span class="tag">${escapeHTML(q.difficulty)}</span>
+            <span class="tag green">${escapeHTML(q.method)}</span>
+            <span class="tag gray">系数：${q.answer.join(", ")}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function deleteCustomQuestion(id) {
+  if (!confirm("确定要删除这道自定义题目吗？")) return;
+  customQuestions = customQuestions.filter(q => q.id !== id);
+  saveCustomQuestions();
+  selectedIds.delete(id);
+  delete records[id];
+  saveRecords();
+  renderCustomList();
+  showToast("已删除该题目");
+}
+
+function exportQuestionsJSON() {
+  const data = JSON.stringify(getAllQuestions(), null, 2);
+  const blob = new Blob([data], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `chem-equations-v2-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("已导出题库 JSON 文件");
+}
+
+function resetAllRecords() {
+  if (!confirm("确定清空所有已掌握状态和错题本记录吗？（自定义题目会保留）")) return;
+  records = {};
+  saveRecords();
+  showToast("学习记录已清空");
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// 启动
+initSelected();
+renderMethodOptions();
+renderLobby();
+</script>
+</body>
+</html>
